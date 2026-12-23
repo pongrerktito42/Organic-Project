@@ -14,51 +14,6 @@ const DEFAULT_PLOTS = [
     { name: 'โอ๊คลีฟ', startDate: '1 พ.ย. 2569', harvestDate: '14 ธ.ค. 2569', stock: '14 กล่อง', status: 'พร้อมจำหน่าย' }
 ];
 
-const DEFAULT_ORDERS = [
-    {
-        orderId: 'ORG-001',
-        customerName: 'สมชาย ใจดี (ตัวอย่าง)',
-        customerPhone: '0812345678',
-        customerAddress: 'นวมินทร์ กทม.',
-        items: [{ name: 'ผักกรีนโอ๊ค', price: 65, qty: 2, note: '' }],
-        subtotal: 130,
-        shipping: 30,
-        total: 160,
-        status: 'รอยืนยัน',
-        slipData: '',
-        createdAt: '23 ธ.ค. 2569'
-    },
-    {
-        orderId: 'ORG-002',
-        customerName: 'สมหญิง รักสุขภาพ (ตัวอย่าง)',
-        customerPhone: '0898765432',
-        customerAddress: 'ลาดพร้าว กทม.',
-        items: [
-            { name: 'ผักเคล', price: 75, qty: 1, note: '' },
-            { name: 'ผักโอ๊คลีฟ', price: 65, qty: 1, note: '' }
-        ],
-        subtotal: 140,
-        shipping: 30,
-        total: 170,
-        status: 'กำลังเตรียมผัก',
-        slipData: '',
-        createdAt: '23 ธ.ค. 2569'
-    },
-    {
-        orderId: 'ORG-003',
-        customerName: 'วิทยา มานะ (ตัวอย่าง)',
-        customerPhone: '0865554444',
-        customerAddress: 'บึงกุ่ม กทม.',
-        items: [{ name: 'ผักกาดแก้ว', price: 60, qty: 2, note: '' }],
-        subtotal: 120,
-        shipping: 30,
-        total: 150,
-        status: 'ส่งมอบแล้ว',
-        slipData: '',
-        createdAt: '22 ธ.ค. 2569'
-    }
-];
-
 const ORDER_STEPS = [
     { key: 'รอยืนยัน', label: 'รอยืนยันสลิป', icon: '🧾' },
     { key: 'กำลังเตรียมผัก', label: 'กำลังเตรียมผัก', icon: '🥬' },
@@ -110,12 +65,17 @@ function saveCart() {
 }
 
 function getOrders() {
-    const saved = JSON.parse(localStorage.getItem('organicOrders'));
-    if (!Array.isArray(saved) || saved.length === 0) {
-        localStorage.setItem('organicOrders', JSON.stringify(DEFAULT_ORDERS));
-        return [...DEFAULT_ORDERS];
+    const raw = localStorage.getItem('organicOrders');
+    if (raw === null) {
+        localStorage.setItem('organicOrders', JSON.stringify([]));
+        return [];
     }
-    return saved;
+    try {
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed : [];
+    } catch {
+        return [];
+    }
 }
 
 function saveOrders(orders) {
@@ -579,9 +539,9 @@ function closeOrderDetailModal() {
 }
 
 function resetDemoOrders() {
-    if (!confirm('รีเซ็ตข้อมูลคำสั่งซื้อกลับเป็นค่าตัวอย่าง (ORG-001 ถึง ORG-003) ใช่ไหม?')) return;
-    localStorage.setItem('organicOrders', JSON.stringify(DEFAULT_ORDERS));
-    showToast('รีเซ็ตข้อมูลเดโมเรียบร้อยแล้ว');
+    if (!confirm('ล้างข้อมูลคำสั่งซื้อทั้งหมดให้เป็น 0 ใช่ไหม?')) return;
+    localStorage.setItem('organicOrders', JSON.stringify([]));
+    showToast('ล้างข้อมูลคำสั่งซื้อทั้งหมดเรียบร้อยแล้ว');
     if (typeof renderDashboardAll === 'function') renderDashboardAll();
 }
 
@@ -609,7 +569,7 @@ function renderTrackingResult(query) {
         container.innerHTML = `
             <div class="track-card" style="text-align:center;">
                 <p style="color:#C62828; font-weight:600;">ไม่พบคำสั่งซื้อ "${escapeHtml(query)}"</p>
-                <p style="font-size:13px; color:var(--text-gray); margin-top:6px;">ตรวจสอบเลขที่บิล เช่น ORG-001 หรือเบอร์โทรศัพท์ที่ใช้สั่งซื้ออีกครั้ง</p>
+                <p style="font-size:13px; color:var(--text-gray); margin-top:6px;">ตรวจสอบเลขที่บิลหรือเบอร์โทรศัพท์ที่ใช้สั่งซื้ออีกครั้ง</p>
             </div>
         `;
         return;

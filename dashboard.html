@@ -25,16 +25,16 @@
         <div class="dash-topbar">
             <div>
                 <h1 style="font-size:26px;">Dashboard โครงงานผักออร์แกนิค (7–8 สัปดาห์)</h1>
-                <p style="font-size:14px; color:var(--text-gray);">ภาพรวมการเงิน สต็อกผักทั้ง 4 ชนิด (กรีนโอ๊ค, เคล, ผักกาดแก้ว, โอ๊คลีฟ) และคำสั่งซื้อ</p>
+                <p style="font-size:14px; color:var(--text-gray);">ข้อมูลยอดขาย กำไร และรายการคำสั่งซื้อคำนวณจากคำสั่งซื้อจริงในระบบ</p>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoOrders()">รีเซ็ตข้อมูลเดโม</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoOrders()">รีเซ็ตข้อมูล (ล้างเป็น 0)</button>
         </div>
 
         <section class="dash-kpi-grid">
             <div class="dash-kpi-card">
                 <div class="dash-kpi-label">ยอดขายรวม (Revenue)</div>
-                <div class="dash-kpi-num" id="kpi-revenue">1,500 บาท</div>
-                <div class="dash-kpi-note">ยอดรวมจากออเดอร์จริง + ข้อมูลตัวอย่าง</div>
+                <div class="dash-kpi-num" id="kpi-revenue">0 บาท</div>
+                <div class="dash-kpi-note">คำนวณจากคำสั่งซื้อจริงทั้งหมด</div>
             </div>
             <div class="dash-kpi-card cost">
                 <div class="dash-kpi-label">ต้นทุนรวม (Total Cost)</div>
@@ -43,26 +43,26 @@
             </div>
             <div class="dash-kpi-card profit">
                 <div class="dash-kpi-label">กำไรสุทธิ (Net Profit)</div>
-                <div class="dash-kpi-num" id="kpi-profit" style="color:#2E7D32;">+700 บาท</div>
+                <div class="dash-kpi-num" id="kpi-profit" style="color:#C62828;">-800 บาท</div>
                 <div class="dash-kpi-note">คำนวณจาก รายรับรวม – ต้นทุนรวม</div>
             </div>
             <div class="dash-kpi-card orders">
                 <div class="dash-kpi-label">จำนวนออเดอร์ (Orders)</div>
-                <div class="dash-kpi-num" id="kpi-orders">18 ออเดอร์</div>
-                <div class="dash-kpi-note">รวมคำสั่งซื้อที่สั่งเข้ามาผ่านหน้าเว็บ</div>
+                <div class="dash-kpi-num" id="kpi-orders">0 ออเดอร์</div>
+                <div class="dash-kpi-note">จำนวนบิลที่สั่งซื้อจริงผ่านหน้าเว็บ</div>
             </div>
         </section>
 
         <section class="dash-charts-grid">
             <div class="dash-card" style="margin-bottom:0;">
                 <h3>กราฟแท่งเปรียบเทียบรายรับ vs ต้นทุน (สัปดาห์ที่ 1–7)</h3>
-                <p class="dash-card-sub">ดูแนวโน้มว่าโครงงานเริ่มคืนทุนและมีกำไรในช่วงสัปดาห์ใด</p>
+                <p class="dash-card-sub">ยอดขายจริงจะสะท้อนในสัปดาห์ปัจจุบัน (สัปดาห์ 7) เทียบกับต้นทุน</p>
                 <canvas id="revCostChart" height="150"></canvas>
             </div>
 
             <div class="dash-card" style="margin-bottom:0;">
                 <h3>สัดส่วนยอดขายตามชนิดผัก</h3>
-                <p class="dash-card-sub">เปรียบเทียบระหว่าง กรีนโอ๊ค, เคล, ผักกาดแก้ว และโอ๊คลีฟ</p>
+                <p class="dash-card-sub">คำนวณจากรายการผักที่ลูกค้าสั่งซื้อจริง</p>
                 <canvas id="vegShareChart" height="185"></canvas>
             </div>
         </section>
@@ -106,7 +106,7 @@
             </div>
 
             <div class="dash-note-banner">
-                <strong>แหล่งข้อมูลหน้า Dashboard (กรณีไม่มี Backend):</strong> ใช้ข้อมูลจำลอง (Mock Data) ร่วมกับหน่วยความจำเบราว์เซอร์ (<code>localStorage</code>) เมื่อลูกค้ากดสั่งจองผักจากหน้า <code>shop.html</code> หรือ <code>index.html</code> ระบบจะบันทึกออเดอร์และอัปเดตตัวเลขยอดขายและตารางในหน้านี้ให้อัตโนมัติ
+                <strong>แหล่งข้อมูลหน้า Dashboard:</strong> อ่านจาก <code>localStorage</code> ของเบราว์เซอร์นี้โดยตรง หากยังไม่มีคำสั่งซื้อจะแสดงเป็น 0 และตารางว่าง เมื่อมีลูกค้าสั่งซื้อ 10 คนจะแสดงครบทั้ง 10 คน
             </div>
         </section>
     </main>
@@ -149,53 +149,56 @@
 
         function renderDashboardAll() {
             const orders = getOrders();
-            const extraOrders = orders.filter((o) => !['ORG-001', 'ORG-002', 'ORG-003'].includes(o.orderId));
-            const extraRevenue = extraOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
-
-            const totalRevenue = 1500 + extraRevenue;
+            const totalRevenue = orders.reduce((s, o) => s + (Number(o.total) || 0), 0);
             const totalCost = BASE_PROJECT_COST;
             const netProfit = totalRevenue - totalCost;
-            const totalOrders = 18 + extraOrders.length;
+            const totalOrders = orders.length;
 
+            const profitEl = document.getElementById('kpi-profit');
             document.getElementById('kpi-revenue').textContent = `${totalRevenue.toLocaleString()} บาท`;
             document.getElementById('kpi-cost').textContent = `${totalCost.toLocaleString()} บาท`;
-            document.getElementById('kpi-profit').textContent = `${netProfit >= 0 ? '+' : ''}${netProfit.toLocaleString()} บาท`;
+            profitEl.textContent = `${netProfit >= 0 ? '+' : ''}${netProfit.toLocaleString()} บาท`;
+            profitEl.style.color = netProfit >= 0 ? '#2E7D32' : '#C62828';
             document.getElementById('kpi-orders').textContent = `${totalOrders.toLocaleString()} ออเดอร์`;
 
             renderPlotsTable();
 
             const tbody = document.getElementById('dashboard-orders-body');
-            tbody.innerHTML = orders.map((order) => {
-                const itemsText = (order.items || [])
-                    .map((i) => `${escapeHtml(i.name)} (${i.qty})${i.note ? ` [${escapeHtml(i.note)}]` : ''}`)
-                    .join(', ');
-                return `
-                    <tr>
-                        <td><strong>${escapeHtml(order.orderId)}</strong></td>
-                        <td>${escapeHtml(order.customerName)}</td>
-                        <td>${itemsText}</td>
-                        <td>${Number(order.total || 0).toLocaleString()}</td>
-                        <td>
-                            <select class="status-select" onchange="updateOrderStatus('${escapeHtml(order.orderId)}', this.value)">
-                                <option value="รอยืนยัน" ${order.status === 'รอยืนยัน' ? 'selected' : ''}>รอยืนยัน</option>
-                                <option value="กำลังเตรียมผัก" ${order.status === 'กำลังเตรียมผัก' ? 'selected' : ''}>กำลังเตรียมผัก</option>
-                                <option value="กำลังจัดส่ง" ${order.status === 'กำลังจัดส่ง' ? 'selected' : ''}>กำลังจัดส่ง</option>
-                                <option value="ส่งมอบแล้ว" ${order.status === 'ส่งมอบแล้ว' ? 'selected' : ''}>ส่งมอบแล้ว</option>
-                            </select>
-                        </td>
-                        <td style="display:flex; gap:6px; flex-wrap:wrap;">
-                            <button type="button" class="btn btn-outline btn-sm" onclick="viewOrderDetail('${escapeHtml(order.orderId)}')">
-                                ${order.slipData ? 'ดูสลิป/ข้อมูล' : 'ดูข้อมูล'}
-                            </button>
-                            <button type="button" class="btn btn-outline btn-sm" onclick="copyOrderStatusText('${escapeHtml(order.orderId)}')">
-                                คัดลอกแจ้งสถานะ
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:var(--text-gray);">ยังไม่มีคำสั่งซื้อในระบบ</td></tr>';
+            } else {
+                tbody.innerHTML = orders.map((order) => {
+                    const itemsText = (order.items || [])
+                        .map((i) => `${escapeHtml(i.name)} (${i.qty})${i.note ? ` [${escapeHtml(i.note)}]` : ''}`)
+                        .join(', ');
+                    return `
+                        <tr>
+                            <td><strong>${escapeHtml(order.orderId)}</strong></td>
+                            <td>${escapeHtml(order.customerName)}</td>
+                            <td>${itemsText}</td>
+                            <td>${Number(order.total || 0).toLocaleString()}</td>
+                            <td>
+                                <select class="status-select" onchange="updateOrderStatus('${escapeHtml(order.orderId)}', this.value)">
+                                    <option value="รอยืนยัน" ${order.status === 'รอยืนยัน' ? 'selected' : ''}>รอยืนยัน</option>
+                                    <option value="กำลังเตรียมผัก" ${order.status === 'กำลังเตรียมผัก' ? 'selected' : ''}>กำลังเตรียมผัก</option>
+                                    <option value="กำลังจัดส่ง" ${order.status === 'กำลังจัดส่ง' ? 'selected' : ''}>กำลังจัดส่ง</option>
+                                    <option value="ส่งมอบแล้ว" ${order.status === 'ส่งมอบแล้ว' ? 'selected' : ''}>ส่งมอบแล้ว</option>
+                                </select>
+                            </td>
+                            <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <button type="button" class="btn btn-outline btn-sm" onclick="viewOrderDetail('${escapeHtml(order.orderId)}')">
+                                    ${order.slipData ? 'ดูสลิป/ข้อมูล' : 'ดูข้อมูล'}
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="copyOrderStatusText('${escapeHtml(order.orderId)}')">
+                                    คัดลอกแจ้งสถานะ
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
 
-            const weeklyRev = [0, 0, 120, 260, 320, 380, 420 + extraRevenue];
+            const weeklyRev = [0, 0, 0, 0, 0, 0, totalRevenue];
             const weeklyCost = [350, 150, 80, 60, 60, 50, 50];
 
             const revCostCtx = document.getElementById('revCostChart').getContext('2d');
@@ -215,11 +218,16 @@
                 }
             });
 
-            const vegSales = { 'กรีนโอ๊ค': 480, 'เคล': 340, 'ผักกาดแก้ว': 310, 'โอ๊คลีฟ': 370 };
-            extraOrders.forEach((o) => {
+            const vegSales = { 'กรีนโอ๊ค': 0, 'เคล': 0, 'ผักกาดแก้ว': 0, 'โอ๊คลีฟ': 0, 'น้ำสลัดเดโม': 0 };
+            orders.forEach((o) => {
                 (o.items || []).forEach((i) => {
-                    const key = Object.keys(vegSales).find((k) => (i.name || '').includes(k));
-                    if (key) vegSales[key] += (Number(i.price) || 0) * (Number(i.qty) || 0);
+                    const lineTotal = (Number(i.price) || 0) * (Number(i.qty) || 0);
+                    const name = i.name || '';
+                    if (name.includes('กรีนโอ๊ค')) vegSales['กรีนโอ๊ค'] += lineTotal;
+                    else if (name.includes('เคล')) vegSales['เคล'] += lineTotal;
+                    else if (name.includes('ผักกาดแก้ว')) vegSales['ผักกาดแก้ว'] += lineTotal;
+                    else if (name.includes('โอ๊คลีฟ')) vegSales['โอ๊คลีฟ'] += lineTotal;
+                    else if (name.includes('น้ำสลัด')) vegSales['น้ำสลัดเดโม'] += lineTotal;
                 });
             });
 
@@ -231,7 +239,7 @@
                     labels: Object.keys(vegSales),
                     datasets: [{
                         data: Object.values(vegSales),
-                        backgroundColor: ['#7CB342', '#2E7D32', '#FBC02D', '#4A6CF7'],
+                        backgroundColor: ['#7CB342', '#2E7D32', '#FBC02D', '#4A6CF7', '#8D6E63'],
                         borderWidth: 2
                     }]
                 },
