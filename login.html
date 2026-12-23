@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Seller Login - Organic Shop</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <main class="login-page">
+        <form class="login-glass-card" id="seller-login-form" onsubmit="handleSellerLogin(event)">
+            <h1>Login</h1>
+            <p class="login-subtitle">Welcome back please login to your account.</p>
+
+            <div class="login-field">
+                <span class="login-icon" aria-hidden="true">👤</span>
+                <input
+                    type="text"
+                    id="login-username"
+                    class="login-input"
+                    placeholder="User Name"
+                    autocomplete="username"
+                    required
+                >
+            </div>
+
+            <div class="login-field">
+                <span class="login-icon" aria-hidden="true">🔒</span>
+                <input
+                    type="password"
+                    id="login-password"
+                    class="login-input"
+                    placeholder="Password"
+                    autocomplete="current-password"
+                    required
+                >
+                <button
+                    type="button"
+                    class="login-toggle-pw"
+                    aria-label="แสดงหรือซ่อนรหัสผ่าน"
+                    onclick="toggleLoginPassword()"
+                >👁️</button>
+            </div>
+
+            <label class="login-remember">
+                <input type="checkbox" id="login-remember-me" checked>
+                <span>Remember me</span>
+            </label>
+
+            <button type="submit" class="login-submit-btn">Login</button>
+
+            <div id="login-error" class="login-error">ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง</div>
+
+            <p class="login-footer-note">
+                สำหรับผู้ซื้อ? <a href="index.html">กลับไปหน้าร้าน</a>
+            </p>
+        </form>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        if (isSellerAuthenticated()) {
+            window.location.replace('dashboard.html');
+        }
+
+        function toggleLoginPassword() {
+            const input = document.getElementById('login-password');
+            if (!input) return;
+            input.type = input.type === 'password' ? 'text' : 'password';
+        }
+
+        function handleSellerLogin(event) {
+            event.preventDefault();
+            const username = (document.getElementById('login-username')?.value || '').trim();
+            const password = document.getElementById('login-password')?.value || '';
+            const rememberMe = Boolean(document.getElementById('login-remember-me')?.checked);
+            const errorEl = document.getElementById('login-error');
+
+            if (username === SELLER_USER && password === SELLER_PASS) {
+                if (errorEl) errorEl.style.display = 'none';
+                setSellerAuthenticated(rememberMe);
+                window.location.href = 'dashboard.html';
+            } else if (errorEl) {
+                errorEl.style.display = 'block';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organic Shop - ผักออร์แกนิกสดใหม่จากฟาร์ม</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="top-bar">
+        <span>Welcome to our organic farm</span>
+        <span>ติดต่อ: 081-936-0629</span>
+    </div>
+
+    <header>
+        <nav>
+            <a href="index.html" class="logo">🌿 Organic</a>
+            <ul class="nav-links">
+                <li><a href="index.html" class="active">หน้าแรก</a></li>
+                <li><a href="about.html">เกี่ยวกับเรา</a></li>
+                <li><a href="shop.html">สินค้า</a></li>
+                <li><a href="cart.html">สั่งซื้อ</a></li>
+                <li><a href="track.html">ติดตามสถานะ</a></li>
+            </ul>
+            <a href="cart.html" class="cart-btn">🛒 ตะกร้า (<span class="cart-count">0</span>)</a>
+        </nav>
+    </header>
+    <div class="wave-divider"></div>
+
+    <section class="hero">
+        <div class="hero-inner">
+            <div class="hero-text">
+                <h1>Healthiest <span>Organic</span></h1>
+                <h2>Up to 50% OFF</h2>
+                <p>ผักสลัดและผลผลิตออร์แกนิก 100% ปลูกด้วยวิธีธรรมชาติ ปลอดสารเคมี ส่งตรงจากแปลงปลูกถึงมือคุณทุกวัน</p>
+                <a href="shop.html" class="btn btn-outline">เลือกซื้อสินค้า</a>
+            </div>
+            <div class="hero-image">
+                <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600" alt="สลัดผักออร์แกนิก">
+            </div>
+        </div>
+    </section>
+
+    <section class="container">
+        <div class="why-section">
+            <div class="why-image">
+                <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600" alt="ชามผักสด">
+            </div>
+            <div class="why-content">
+                <h2>WHY CHOOSE US</h2>
+                <p>ทำไมต้องเลือกผักออร์แกนิกจากฟาร์มของเรา ตามแนวคิดเศรษฐกิจพอเพียงและเกษตรอินทรีย์</p>
+
+                <div class="feature-item">
+                    <div class="feature-icon icon-pink">🌱</div>
+                    <div>
+                        <h4>100% ORGANIC</h4>
+                        <p>ปลอดสารเคมีและยาฆ่าแมลง ปลอดภัยต่อผู้บริโภคและสิ่งแวดล้อม</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon icon-green">💧</div>
+                    <div>
+                        <h4>NATURAL PROCESS</h4>
+                        <p>บำรุงดินด้วยปุ๋ยหมักชีวภาพและระบบน้ำที่ควบคุมอย่างเหมาะสม</p>
+                    </div>
+                </div>
+
+                <div class="feature-item">
+                    <div class="feature-icon icon-yellow">☀️</div>
+                    <div>
+                        <h4>HOMEGROWN GOODNESS</h4>
+                        <p>เก็บสดใหม่จากแปลงทุกเช้า คัดเกรดคุณภาพก่อนจัดส่ง</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container">
+        <div class="section-title">
+            <h2>FEATURING PRODUCTS</h2>
+            <p>สินค้าแนะนำขายดีประจำสัปดาห์ และชุดทดลองเดโมสำหรับทดสอบระบบ</p>
+        </div>
+
+        <div class="grid-4">
+            <div class="card" data-product-id="green-oak">
+                <span class="badge">Sale</span>
+                <img src="https://images.unsplash.com/photo-1622206151226-18ca2c9ab4a1?w=600" alt="ผักกรีนโอ๊ค" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1540420773420-3366772f4999?w=600';">
+                <div class="card-body">
+                    <h3>ผักกรีนโอ๊ค</h3>
+                    <p class="price">65 บาท / กล่อง</p>
+                    <div class="qty-control">
+                        <button type="button" class="qty-btn" onclick="changeCardQty('green-oak', -1)">-</button>
+                        <span class="qty-value" id="qty-green-oak">1</span>
+                        <button type="button" class="qty-btn" onclick="changeCardQty('green-oak', 1)">+</button>
+                    </div>
+                    <input type="text" class="note-input" id="note-green-oak" placeholder="หมายเหตุ เช่น ไม่ใส่กล่องโฟม, ล้างแยก">
+                    <button type="button" class="btn btn-primary" onclick="addToCartWithOptions('green-oak', 'ผักกรีนโอ๊ค', 65)">เพิ่มลงตะกร้า</button>
+                </div>
+            </div>
+
+            <div class="card" data-product-id="kale">
+                <span class="badge">New</span>
+                <img src="https://images.unsplash.com/photo-1524179091875-bf99a9a6af57?w=600" alt="ผักเคล" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600';">
+                <div class="card-body">
+                    <h3>ผักเคล</h3>
+                    <p class="price">75 บาท / แพ็ก</p>
+                    <div class="qty-control">
+                        <button type="button" class="qty-btn" onclick="changeCardQty('kale', -1)">-</button>
+                        <span class="qty-value" id="qty-kale">1</span>
+                        <button type="button" class="qty-btn" onclick="changeCardQty('kale', 1)">+</button>
+                    </div>
+                    <input type="text" class="note-input" id="note-kale" placeholder="หมายเหตุ เช่น คัดใบอ่อน">
+                    <button type="button" class="btn btn-primary" onclick="addToCartWithOptions('kale', 'ผักเคล', 75)">เพิ่มลงตะกร้า</button>
+                </div>
+            </div>
+
+            <div class="card" data-product-id="iceberg">
+                <img src="https://images.unsplash.com/photo-1640958904159-51ae08bd3412?w=600" alt="ผักกาดแก้ว" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1566385101042-1a0aa0c1268c?w=600';">
+                <div class="card-body">
+                    <h3>ผักกาดแก้ว</h3>
+                    <p class="price">60 บาท / หัว</p>
+                    <div class="qty-control">
+                        <button type="button" class="qty-btn" onclick="changeCardQty('iceberg', -1)">-</button>
+                        <span class="qty-value" id="qty-iceberg">1</span>
+                        <button type="button" class="qty-btn" onclick="changeCardQty('iceberg', 1)">+</button>
+                    </div>
+                    <input type="text" class="note-input" id="note-iceberg" placeholder="หมายเหตุเพิ่มเติม">
+                    <button type="button" class="btn btn-primary" onclick="addToCartWithOptions('iceberg', 'ผักกาดแก้ว', 60)">เพิ่มลงตะกร้า</button>
+                </div>
+            </div>
+
+            <div class="card" data-product-id="oakleaf">
+                <span class="badge">Hot</span>
+                <img src="https://images.unsplash.com/photo-1556801712-76c8eb07bbc9?w=600" alt="ผักโอ๊คลีฟ" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600';">
+                <div class="card-body">
+                    <h3>ผักโอ๊คลีฟ</h3>
+                    <p class="price">65 บาท / กล่อง</p>
+                    <div class="qty-control">
+                        <button type="button" class="qty-btn" onclick="changeCardQty('oakleaf', -1)">-</button>
+                        <span class="qty-value" id="qty-oakleaf">1</span>
+                        <button type="button" class="qty-btn" onclick="changeCardQty('oakleaf', 1)">+</button>
+                    </div>
+                    <input type="text" class="note-input" id="note-oakleaf" placeholder="หมายเหตุ เช่น แพ็กแยกกล่อง">
+                    <button type="button" class="btn btn-primary" onclick="addToCartWithOptions('oakleaf', 'ผักโอ๊คลีฟ', 65)">เพิ่มลงตะกร้า</button>
+                </div>
+            </div>
+
+            <div class="card" data-product-id="demo-salad-dressing">
+                <span class="badge" style="background:#4A6CF7;">Demo 1฿</span>
+                <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600" alt="น้ำสลัด ชุดทดลองเดโม" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600';">
+                <div class="card-body">
+                    <h3>น้ำสลัด (ชุดทดลองเดโม)</h3>
+                    <p class="price">1 บาท / ชุดทดลอง</p>
+                    <div class="qty-control">
+                        <button type="button" class="qty-btn" onclick="changeCardQty('demo-salad-dressing', -1)">-</button>
+                        <span class="qty-value" id="qty-demo-salad-dressing">1</span>
+                        <button type="button" class="qty-btn" onclick="changeCardQty('demo-salad-dressing', 1)">+</button>
+                    </div>
+                    <input type="text" class="note-input" id="note-demo-salad-dressing" placeholder="หมายเหตุ เช่น ทดลองโอนให้อาจารย์ดู">
+                    <button type="button" class="btn btn-primary" onclick="addToCartWithOptions('demo-salad-dressing', 'น้ำสลัด (ชุดทดลองเดโม)', 1)">เพิ่มลงตะกร้า</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2027 Organic Shop - โครงการธุรกิจดิจิทัลเพื่อสุขภาพ</p>
+        <a href="login.html" class="footer-seller-link">สำหรับผู้ขาย (Seller Login)</a>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

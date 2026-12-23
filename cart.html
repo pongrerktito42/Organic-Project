@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ตะกร้าสั่งซื้อ - Organic Shop</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="index.html" class="logo">🌿 Organic</a>
+            <ul class="nav-links">
+                <li><a href="index.html">หน้าแรก</a></li>
+                <li><a href="about.html">เกี่ยวกับเรา</a></li>
+                <li><a href="shop.html">สินค้า</a></li>
+                <li><a href="cart.html" class="active">สั่งซื้อ</a></li>
+                <li><a href="track.html">ติดตามสถานะ</a></li>
+            </ul>
+            <a href="cart.html" class="cart-btn">🛒 ตะกร้า (<span class="cart-count">0</span>)</a>
+        </nav>
+    </header>
+    <div class="wave-divider"></div>
+
+    <section class="container">
+        <div class="section-title">
+            <h2>ตะกร้าสินค้าและการสั่งซื้อ</h2>
+            <p>กรอกข้อมูลผู้รับ ตรวจสอบค่าจัดส่ง และยืนยันการสั่งซื้อ</p>
+        </div>
+
+        <div class="checkout-form-card">
+            <h3>ข้อมูลผู้รับและที่อยู่จัดส่ง</h3>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="customer-name">ชื่อ - นามสกุล *</label>
+                    <input type="text" id="customer-name" placeholder="เช่น ธรรศ พงษ์ฤกษ์" required>
+                </div>
+                <div class="form-group">
+                    <label for="customer-phone">เบอร์โทรศัพท์ (9–10 หลัก) *</label>
+                    <input type="tel" id="customer-phone" placeholder="เช่น 0812345678" maxlength="10" required>
+                </div>
+                <div class="form-group full-width">
+                    <label for="customer-address">ที่อยู่สำหรับจัดส่ง *</label>
+                    <textarea id="customer-address" rows="3" placeholder="บ้านเลขที่ ถนน แขวง/ตำบล เขต/อำเภอ จังหวัด รหัสไปรษณีย์" required></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-scroll">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ชื่อสินค้า</th>
+                        <th>ราคา/หน่วย</th>
+                        <th>จำนวน</th>
+                        <th>ราคารวม</th>
+                        <th>จัดการ</th>
+                    </tr>
+                </thead>
+                <tbody id="cart-items"></tbody>
+            </table>
+        </div>
+
+        <div class="cart-summary-box">
+            <div class="summary-row">
+                <span>รวมค่าสินค้า</span>
+                <span><strong id="cart-subtotal">0</strong> บาท</span>
+            </div>
+            <div class="summary-row">
+                <span>ค่าจัดส่ง (ส่งฟรีเมื่อครบ 200 ฿)</span>
+                <span id="cart-shipping">0 บาท</span>
+            </div>
+            <div class="free-ship-hint" id="free-ship-hint"></div>
+            <div class="summary-row total">
+                <span>ยอดชำระสุทธิ</span>
+                <span><span id="cart-total">0</span> บาท</span>
+            </div>
+            <button type="button" id="checkout-btn" class="btn btn-primary" style="width:100%; margin-top:8px;" onclick="checkout()">ยืนยันการสั่งซื้อ</button>
+        </div>
+
+        <div id="order-receipt" class="receipt-box" style="display:none;"></div>
+    </section>
+
+    <div id="qr-payment-modal" class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+        <div class="qr-modal-box">
+            <h3 id="qr-title">สแกน QR Code เพื่อชำระเงิน</h3>
+            <p style="font-size: 13px; color: var(--text-gray);">พร้อมเพย์ / โมบายแบงก์กิ้ง (นาย ธรรศ พงษ์ฤกษ์)</p>
+
+            <div class="qr-image-wrap">
+                <img id="qr-code-img" src="images/promptpay-qr.jpg" alt="QR Code พร้อมเพย์ นาย ธรรศ พงษ์ฤกษ์">
+            </div>
+
+            <div id="qr-amount-alert" class="qr-amount-alert">
+                ⚠️ สำคัญ: กรุณาโอนเงินตามยอดชำระสุทธิที่หน้าเว็บแจ้งเท่านั้น
+            </div>
+
+            <div id="qr-order-summary" class="qr-summary"></div>
+
+            <div class="slip-upload-box">
+                <label for="slip-input">แนบสลิปการโอนเงิน (รูปภาพ JPG/PNG) *</label>
+                <input type="file" id="slip-input" accept="image/*" onchange="previewSlipImage(event)">
+                <img id="slip-preview" class="slip-preview-img" alt="ตัวอย่างสลิปโอนเงิน">
+                <small id="slip-status-note" class="slip-required-note">* กรุณาแนบสลิปการโอนเงินก่อนกดแจ้งโอน</small>
+            </div>
+
+            <div class="qr-actions">
+                <button type="button" id="confirm-paid-btn" class="btn btn-primary" onclick="confirmPaymentDone()" disabled>แจ้งโอนเงินแล้ว</button>
+                <button type="button" class="btn btn-outline" onclick="closeQrModal()">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2027 Organic Shop</p>
+        <a href="login.html" class="footer-seller-link">สำหรับผู้ขาย (Seller Login)</a>
+    </footer>
+    <script src="script.js"></script>
+</body>
+</html>

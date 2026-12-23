@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard โครงงานผักออร์แกนิค - Organic Shop</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="index.html" class="logo">🌿 Organic Seller</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html" class="active">Dashboard</a></li>
+                <li><a href="index.html">ดูหน้าร้านผู้ซื้อ</a></li>
+                <li><a href="track.html">หน้าติดตามสถานะ</a></li>
+            </ul>
+            <button type="button" class="cart-btn" onclick="logoutSeller()">ออกจากระบบ</button>
+        </nav>
+    </header>
+    <div class="wave-divider"></div>
+
+    <main class="dash-page">
+        <div class="dash-topbar">
+            <div>
+                <h1 style="font-size:26px;">Dashboard โครงงานผักออร์แกนิค (7–8 สัปดาห์)</h1>
+                <p style="font-size:14px; color:var(--text-gray);">ภาพรวมการเงิน สต็อกผักทั้ง 4 ชนิด (กรีนโอ๊ค, เคล, ผักกาดแก้ว, โอ๊คลีฟ) และคำสั่งซื้อ</p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="resetDemoOrders()">รีเซ็ตข้อมูลเดโม</button>
+        </div>
+
+        <section class="dash-kpi-grid">
+            <div class="dash-kpi-card">
+                <div class="dash-kpi-label">ยอดขายรวม (Revenue)</div>
+                <div class="dash-kpi-num" id="kpi-revenue">1,500 บาท</div>
+                <div class="dash-kpi-note">ยอดรวมจากออเดอร์จริง + ข้อมูลตัวอย่าง</div>
+            </div>
+            <div class="dash-kpi-card cost">
+                <div class="dash-kpi-label">ต้นทุนรวม (Total Cost)</div>
+                <div class="dash-kpi-num" id="kpi-cost">800 บาท</div>
+                <div class="dash-kpi-note">เมล็ดพันธุ์ ดิน ปุ๋ยอินทรีย์ ถุงเพาะชำ บรรจุภัณฑ์</div>
+            </div>
+            <div class="dash-kpi-card profit">
+                <div class="dash-kpi-label">กำไรสุทธิ (Net Profit)</div>
+                <div class="dash-kpi-num" id="kpi-profit" style="color:#2E7D32;">+700 บาท</div>
+                <div class="dash-kpi-note">คำนวณจาก รายรับรวม – ต้นทุนรวม</div>
+            </div>
+            <div class="dash-kpi-card orders">
+                <div class="dash-kpi-label">จำนวนออเดอร์ (Orders)</div>
+                <div class="dash-kpi-num" id="kpi-orders">18 ออเดอร์</div>
+                <div class="dash-kpi-note">รวมคำสั่งซื้อที่สั่งเข้ามาผ่านหน้าเว็บ</div>
+            </div>
+        </section>
+
+        <section class="dash-charts-grid">
+            <div class="dash-card" style="margin-bottom:0;">
+                <h3>กราฟแท่งเปรียบเทียบรายรับ vs ต้นทุน (สัปดาห์ที่ 1–7)</h3>
+                <p class="dash-card-sub">ดูแนวโน้มว่าโครงงานเริ่มคืนทุนและมีกำไรในช่วงสัปดาห์ใด</p>
+                <canvas id="revCostChart" height="150"></canvas>
+            </div>
+
+            <div class="dash-card" style="margin-bottom:0;">
+                <h3>สัดส่วนยอดขายตามชนิดผัก</h3>
+                <p class="dash-card-sub">เปรียบเทียบระหว่าง กรีนโอ๊ค, เคล, ผักกาดแก้ว และโอ๊คลีฟ</p>
+                <canvas id="vegShareChart" height="185"></canvas>
+            </div>
+        </section>
+
+        <section class="dash-card">
+            <h3>สถานะแปลงปลูกและสต็อกผัก 4 ชนิด</h3>
+            <p class="dash-card-sub">ตรวจสอบรอบเก็บเกี่ยวและจำนวนผักคงเหลือที่พร้อมเปิดรับจอง</p>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ชนิดผัก</th>
+                            <th>วันที่เริ่มปลูก</th>
+                            <th>คาดว่าเก็บเกี่ยว</th>
+                            <th>จำนวนคงเหลือ</th>
+                            <th>สถานะ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="plots-tbody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="dash-card">
+            <h3>รายการคำสั่งซื้อล่าสุด (Recent Orders)</h3>
+            <p class="dash-card-sub">ดึงข้อมูลจากหน้าตะกร้าสินค้า (localStorage) พร้อมเปลี่ยนสถานะ ดูสลิป และคัดลอกข้อความแจ้งสถานะได้</p>
+            <div class="table-scroll">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>รหัสออเดอร์</th>
+                            <th>ชื่อลูกค้า</th>
+                            <th>รายการผักที่สั่ง</th>
+                            <th>ยอดเงิน (บาท)</th>
+                            <th>สถานะ</th>
+                            <th>จัดการ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dashboard-orders-body"></tbody>
+                </table>
+            </div>
+
+            <div class="dash-note-banner">
+                <strong>แหล่งข้อมูลหน้า Dashboard (กรณีไม่มี Backend):</strong> ใช้ข้อมูลจำลอง (Mock Data) ร่วมกับหน่วยความจำเบราว์เซอร์ (<code>localStorage</code>) เมื่อลูกค้ากดสั่งจองผักจากหน้า <code>shop.html</code> หรือ <code>index.html</code> ระบบจะบันทึกออเดอร์และอัปเดตตัวเลขยอดขายและตารางในหน้านี้ให้อัตโนมัติ
+            </div>
+        </section>
+    </main>
+
+    <div id="order-detail-modal" class="qr-modal" role="dialog" aria-modal="true">
+        <div class="qr-modal-box" style="text-align:left;">
+            <h3 style="text-align:center; margin-bottom:12px;">รายละเอียดคำสั่งซื้อ</h3>
+            <div id="order-detail-body" class="qr-summary"></div>
+            <div style="text-align:center;">
+                <button type="button" class="btn btn-outline" onclick="closeOrderDetailModal()">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Organic Shop - Dashboard โครงงานผักออร์แกนิค</p>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        let revCostChartInstance = null;
+        let vegShareChartInstance = null;
+
+        function renderPlotsTable() {
+            const tbody = document.getElementById('plots-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = DEFAULT_PLOTS.map((p) => {
+                const badgeClass = p.status === 'พร้อมจำหน่าย' ? 'badge-ready' : 'badge-growing';
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(p.name)}</strong></td>
+                        <td>${escapeHtml(p.startDate)}</td>
+                        <td>${escapeHtml(p.harvestDate)}</td>
+                        <td>${escapeHtml(p.stock)}</td>
+                        <td><span class="${badgeClass}">${escapeHtml(p.status)}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderDashboardAll() {
+            const orders = getOrders();
+            const extraOrders = orders.filter((o) => !['ORG-001', 'ORG-002', 'ORG-003'].includes(o.orderId));
+            const extraRevenue = extraOrders.reduce((s, o) => s + (Number(o.total) || 0), 0);
+
+            const totalRevenue = 1500 + extraRevenue;
+            const totalCost = BASE_PROJECT_COST;
+            const netProfit = totalRevenue - totalCost;
+            const totalOrders = 18 + extraOrders.length;
+
+            document.getElementById('kpi-revenue').textContent = `${totalRevenue.toLocaleString()} บาท`;
+            document.getElementById('kpi-cost').textContent = `${totalCost.toLocaleString()} บาท`;
+            document.getElementById('kpi-profit').textContent = `${netProfit >= 0 ? '+' : ''}${netProfit.toLocaleString()} บาท`;
+            document.getElementById('kpi-orders').textContent = `${totalOrders.toLocaleString()} ออเดอร์`;
+
+            renderPlotsTable();
+
+            const tbody = document.getElementById('dashboard-orders-body');
+            tbody.innerHTML = orders.map((order) => {
+                const itemsText = (order.items || [])
+                    .map((i) => `${escapeHtml(i.name)} (${i.qty})${i.note ? ` [${escapeHtml(i.note)}]` : ''}`)
+                    .join(', ');
+                return `
+                    <tr>
+                        <td><strong>${escapeHtml(order.orderId)}</strong></td>
+                        <td>${escapeHtml(order.customerName)}</td>
+                        <td>${itemsText}</td>
+                        <td>${Number(order.total || 0).toLocaleString()}</td>
+                        <td>
+                            <select class="status-select" onchange="updateOrderStatus('${escapeHtml(order.orderId)}', this.value)">
+                                <option value="รอยืนยัน" ${order.status === 'รอยืนยัน' ? 'selected' : ''}>รอยืนยัน</option>
+                                <option value="กำลังเตรียมผัก" ${order.status === 'กำลังเตรียมผัก' ? 'selected' : ''}>กำลังเตรียมผัก</option>
+                                <option value="กำลังจัดส่ง" ${order.status === 'กำลังจัดส่ง' ? 'selected' : ''}>กำลังจัดส่ง</option>
+                                <option value="ส่งมอบแล้ว" ${order.status === 'ส่งมอบแล้ว' ? 'selected' : ''}>ส่งมอบแล้ว</option>
+                            </select>
+                        </td>
+                        <td style="display:flex; gap:6px; flex-wrap:wrap;">
+                            <button type="button" class="btn btn-outline btn-sm" onclick="viewOrderDetail('${escapeHtml(order.orderId)}')">
+                                ${order.slipData ? 'ดูสลิป/ข้อมูล' : 'ดูข้อมูล'}
+                            </button>
+                            <button type="button" class="btn btn-outline btn-sm" onclick="copyOrderStatusText('${escapeHtml(order.orderId)}')">
+                                คัดลอกแจ้งสถานะ
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            const weeklyRev = [0, 0, 120, 260, 320, 380, 420 + extraRevenue];
+            const weeklyCost = [350, 150, 80, 60, 60, 50, 50];
+
+            const revCostCtx = document.getElementById('revCostChart').getContext('2d');
+            if (revCostChartInstance) revCostChartInstance.destroy();
+            revCostChartInstance = new Chart(revCostCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['สัปดาห์ 1', 'สัปดาห์ 2', 'สัปดาห์ 3', 'สัปดาห์ 4', 'สัปดาห์ 5', 'สัปดาห์ 6', 'สัปดาห์ 7'],
+                    datasets: [
+                        { label: 'รายรับ (บาท)', data: weeklyRev, backgroundColor: '#7CB342', borderRadius: 4 },
+                        { label: 'ต้นทุน (บาท)', data: weeklyCost, backgroundColor: '#EF5350', borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+
+            const vegSales = { 'กรีนโอ๊ค': 480, 'เคล': 340, 'ผักกาดแก้ว': 310, 'โอ๊คลีฟ': 370 };
+            extraOrders.forEach((o) => {
+                (o.items || []).forEach((i) => {
+                    const key = Object.keys(vegSales).find((k) => (i.name || '').includes(k));
+                    if (key) vegSales[key] += (Number(i.price) || 0) * (Number(i.qty) || 0);
+                });
+            });
+
+            const vegCtx = document.getElementById('vegShareChart').getContext('2d');
+            if (vegShareChartInstance) vegShareChartInstance.destroy();
+            vegShareChartInstance = new Chart(vegCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: Object.keys(vegSales),
+                    datasets: [{
+                        data: Object.values(vegSales),
+                        backgroundColor: ['#7CB342', '#2E7D32', '#FBC02D', '#4A6CF7'],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom' } }
+                }
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!requireSellerAuth()) return;
+            renderDashboardAll();
+        });
+    </script>
+</body>
+</html>
